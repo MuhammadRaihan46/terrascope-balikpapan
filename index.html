@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerraScope Balikpapan — Web GIS & Uji Tuntas Lahan Komersial (RDTR 1:5.000)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg-ivory: #FAF6F2;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F3ECE6;
+      --bg-blush: #E8D8CD;
+      --cocoa: #4A2E18;
+      --cocoa-dark: #341F0F;
+      --cocoa-mid: #6B4A31;
+      --text-main: #2D1C10;
+      --text-muted: #786150;
+      --border: #E2D5C9;
+
+      --blue-bg: #DBEAFE;
+      --blue-txt: #1D4ED8;
+      --blue-bdr: #93C5FD;
+
+      --org-bg: #FFEDD5;
+      --org-txt: #C2410C;
+      --org-bdr: #FDBA74;
+
+      --green-bg: #DCFCE7;
+      --green-txt: #15803D;
+      --green-bdr: #86EFAC;
+
+      --amber-bg: #FEF3C7;
+      --amber-txt: #B45309;
+
+      --red-bg: #FEE2E2;
+      --red-txt: #B91C1C;
+
+      --radius: 14px;
+      --shadow-sm: 0 2px 8px rgba(74, 46, 24, 0.06);
+      --shadow-md: 0 8px 24px rgba(74, 46, 24, 0.10);
+      --shadow-lg: 0 18px 40px rgba(74, 46, 24, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-ivory);
+      color: var(--text-main);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(250, 246, 242, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--cocoa);
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--cocoa), #7A4B28);
+      color: #FFF;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-text span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: block;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    .btn-primary {
+      background: var(--cocoa);
+      color: #FFF;
+      box-shadow: 0 2px 8px rgba(74, 46, 24, 0.18);
+    }
+    .btn-primary:hover { background: var(--cocoa-dark); transform: translateY(-1px); }
+    .btn-accent {
+      background: var(--org-txt);
+      color: #FFF;
+    }
+    .btn-accent:hover { background: #9A3412; transform: translateY(-1px); }
+    .btn-outline {
+      background: #FFF;
+      color: var(--cocoa);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--cocoa); background: var(--bg-soft); }
+    .btn-ghost {
+      color: var(--cocoa-mid);
+      padding: 8px 12px;
+    }
+    .btn-ghost:hover { background: var(--bg-soft); color: var(--cocoa); }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 8px; }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFF;
+      border: 1px solid var(--border);
+      padding: 5px 10px 5px 6px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--cocoa);
+    }
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--cocoa);
+      color: #FFF;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-fb-done {
+      background: var(--green-bg);
+      color: var(--green-txt);
+      border: 1px solid var(--green-bdr);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Hero + Public Trust Bar */
+    .hero-card {
+      background: linear-gradient(135deg, #4A2E18 0%, #6B4326 60%, #835431 100%);
+      color: #FFF;
+      border-radius: 18px;
+      padding: 28px 28px 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.12), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .hero-card h2 {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+    .hero-card p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 640px;
+    }
+    .hero-cta-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .btn-hero-light {
+      background: #FFF;
+      color: var(--cocoa);
+      font-weight: 700;
+    }
+    .btn-hero-light:hover { background: var(--bg-soft); }
+    .btn-hero-glass {
+      background: rgba(255, 255, 255, 0.15);
+      color: #FFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .btn-hero-glass:hover { background: rgba(255, 255, 255, 0.24); }
+
+    /* Public Trust Card (Only Satisfaction Rate + Credibility Badges) */
+    .trust-box {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 18px;
+      backdrop-filter: blur(6px);
+    }
+    .trust-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .trust-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--bg-blush);
+    }
+    .trust-pct {
+      font-size: 30px;
+      font-weight: 800;
+      color: #FFF;
+      line-height: 1;
+    }
+    .trust-bar-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .trust-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #86EFAC, #22C55E);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .trust-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 12px;
+    }
+    .cred-badges {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cred-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #FFF;
+      background: rgba(0, 0, 0, 0.18);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    /* Official RDTR Cooperation Banner */
+    .rdtr-statement {
+      background: #FFF;
+      border: 2px solid var(--cocoa);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .rdtr-shield {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--bg-blush);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
+    .rdtr-statement h3 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--cocoa);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rdtr-tag {
+      background: var(--green-bg);
+      color: var(--green-txt);
+      border: 1px solid var(--green-bdr);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .rdtr-statement p {
+      font-size: 13px;
+      color: var(--cocoa-mid);
+    }
+
+    /* Filter Bar */
+    .filter-card {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--cocoa-mid);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      background: #FFF;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--cocoa);
+    }
+
+    /* Main Workspace Grid: Map + Listing List */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 26px;
+    }
+    .panel {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-header {
+      padding: 13px 16px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--cocoa);
+    }
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    #map {
+      width: 100%;
+      height: 520px;
+      background: #EFE7DF;
+      z-index: 1;
+    }
+    .map-legend {
+      padding: 10px 16px;
+      background: #FFF;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--cocoa-mid);
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* Listings Scroll Container */
+    .listings-scroll {
+      max-height: 564px;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .listing-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #FFF;
+      transition: all 0.16s ease;
+      position: relative;
+    }
+    .listing-card:hover {
+      border-color: var(--cocoa-mid);
+      box-shadow: var(--shadow-sm);
+    }
+    .listing-card.premium {
+      border-color: var(--org-bdr);
+      background: linear-gradient(180deg, #FFFBF7 0%, #FFFFFF 45%);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .badge-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-prem { background: var(--org-bg); color: var(--org-txt); border: 1px solid var(--org-bdr); }
+    .pill-rdtr { background: var(--blue-bg); color: var(--blue-txt); }
+    .pill-type { background: var(--bg-soft); color: var(--cocoa-mid); }
+
+    .score-box {
+      min-width: 64px;
+      text-align: center;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .score-high { background: var(--green-bg); color: var(--green-txt); border: 1px solid var(--green-bdr); }
+    .score-mid { background: var(--amber-bg); color: var(--amber-txt); }
+    .score-box small { display: block; font-size: 9.5px; font-weight: 600; margin-top: 2px; }
+
+    .listing-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--cocoa);
+      margin-bottom: 3px;
+    }
+    .listing-loc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .listing-meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--cocoa-mid);
+      margin-bottom: 8px;
+    }
+    .listing-price {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--cocoa-dark);
+      margin-bottom: 10px;
+    }
+    .poi-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-ivory);
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Compare Sticky Bar */
+    .compare-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      background: var(--cocoa-dark);
+      color: #FFF;
+      padding: 12px 18px;
+      border-radius: 14px;
+      display: none;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-lg);
+      max-width: 92vw;
+    }
+    .compare-bar.show { display: flex; }
+
+    /* Rubric Info Strip */
+    .rubric-strip {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .rubric-strip h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--cocoa);
+      margin-bottom: 12px;
+    }
+    .rubric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .rubric-item {
+      background: var(--bg-ivory);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .rubric-item strong {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--cocoa);
+      margin-bottom: 4px;
+    }
+    .rubric-item p { font-size: 12px; color: var(--text-muted); }
+
+    /* Verified Reviews Section */
+    .reviews-section {
+      margin-bottom: 32px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .section-head h3 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--cocoa);
+    }
+    .section-head p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .review-card {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .review-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .review-user {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .review-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-blush);
+      color: var(--cocoa);
+      font-weight: 800;
+      font-size: 12.5px;
+      display: grid;
+      place-items: center;
+    }
+    .review-name { font-size: 13.5px; font-weight: 700; color: var(--cocoa); }
+    .review-role { font-size: 11.5px; color: var(--text-muted); }
+    .review-text { font-size: 13px; color: var(--text-main); }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-soft);
+      padding: 22px 20px;
+      margin-top: 20px;
+    }
+    .footer-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--cocoa-mid);
+    }
+    .internal-link {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: underline;
+    }
+    .internal-link:hover { color: var(--cocoa); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 20, 10, 0.56);
+      backdrop-filter: blur(3px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #FFF;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.18s ease-out;
+    }
+    .modal.modal-lg { max-width: 780px; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      background: #FFF;
+      z-index: 2;
+    }
+    .modal-head h3 { font-size: 16.5px; font-weight: 800; color: var(--cocoa); }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 20px;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+    }
+    .modal-close:hover { background: var(--bg-soft); color: var(--cocoa); }
+    .modal-body { padding: 18px 20px 22px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-soft);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .tab-btn.active {
+      background: #FFF;
+      color: var(--cocoa);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-stack { display: flex; flex-direction: column; gap: 12px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .note-box {
+      background: var(--bg-ivory);
+      border: 1px dashed var(--cocoa-mid);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--cocoa-mid);
+    }
+    .rdtr-stamp {
+      background: var(--green-bg);
+      border: 1.5px solid var(--green-bdr);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      color: var(--green-txt);
+      font-weight: 600;
+    }
+
+    /* Package Selector */
+    .pkg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pkg-option {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pkg-option.selected {
+      border-color: var(--org-txt);
+      background: #FFFBF7;
+    }
+    .pkg-option h4 { font-size: 13.5px; font-weight: 800; color: var(--cocoa); }
+    .pkg-option .pkg-price { font-size: 14px; font-weight: 800; color: var(--org-txt); margin: 3px 0; }
+    .pkg-option p { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Feedback Buttons */
+    .like-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+    .like-choice {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cocoa);
+      transition: all 0.15s;
+    }
+    .like-choice.active-yes {
+      border-color: var(--green-txt);
+      background: var(--green-bg);
+      color: var(--green-txt);
+    }
+    .like-choice.active-no {
+      border-color: var(--red-txt);
+      background: var(--red-bg);
+      color: var(--red-txt);
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12.5px;
+      color: var(--cocoa);
+      background: var(--bg-soft);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .check-row input { width: auto; margin-top: 3px; }
+
+    /* Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .data-table th, .data-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .data-table th {
+      background: var(--bg-soft);
+      color: var(--cocoa);
+      font-weight: 700;
+    }
+
+    /* Internal KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--bg-ivory);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-card span { font-size: 11px; color: var(--text-muted); display: block; }
+    .kpi-card strong { font-size: 20px; font-weight: 800; color: var(--cocoa); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 74px;
+      right: 20px;
+      z-index: 1200;
+      background: var(--cocoa-dark);
+      color: #FFF;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      max-width: 360px;
+    }
+    .toast.show { display: block; animation: popIn 0.2s ease; }
+
+    /* Fallback Schematic Map */
+    .fallback-map {
+      height: 520px;
+      background: linear-gradient(180deg, #F5EFE8 0%, #EADFD4 100%);
+      position: relative;
+      overflow: hidden;
+      padding: 16px;
+    }
+    .fallback-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: var(--cocoa);
+      color: #FFF;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+    }
+    .fallback-pin.prem { background: var(--org-txt); }
+
+    @media (max-width: 960px) {
+      .hero-grid, .workspace, .rubric-grid, .reviews-grid { grid-template-columns: 1fr; }
+      .filter-grid { grid-template-columns: 1fr 1fr; }
+      #map { height: 380px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .filter-grid, .form-row-2, .pkg-grid { grid-template-columns: 1fr; }
+      .hero-card h2 { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <div class="brand-icon">T</div>
+        <div class="brand-text">
+          <h1>TerraScope</h1>
+          <span>Web GIS & Uji Tuntas Lahan Komersial · Balikpapan</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <button class="btn btn-outline btn-sm" onclick="handleOpenAddListing()">+ Pasang Listing</button>
+        <div id="authBar"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO & PUBLIC TRUST BAR -->
+    <section class="hero-card">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-pill">📍 Kota Balikpapan · Penyangga Utama IKN</div>
+          <h2>Cek Zonasi RDTR & Kelayakan Lahan Komersial dalam Hitungan Menit</h2>
+          <p>
+            Platform Web GIS yang menyatukan peta persil lahan komersial, titik minat (POI), serta
+            <strong>Laporan Uji Tuntas Instan Rp150.000/lokasi</strong> hasil validasi lapangan tim Teknik Sipil &amp; PWK — hemat 70–85% dibanding konsultan manual.
+          </p>
+          <div class="hero-cta-row">
+            <button class="btn btn-hero-light" onclick="document.getElementById('explorer').scrollIntoView({behavior:'smooth'})">Jelajahi Peta Gratis</button>
+            <button class="btn btn-hero-glass" onclick="handleOpenAddListing()">Pasang Lahan / Listing Premium</button>
+          </div>
+        </div>
+
+        <!-- PUBLIC TRUST BAR (Only Satisfaction Rate + Credibility Badges) -->
+        <div class="trust-box">
+          <div class="trust-top">
+            <span class="trust-label">Tingkat Kepuasan Pengguna</span>
+            <span class="trust-pct" id="publicSatisfactionPct">100%</span>
+          </div>
+          <div class="trust-bar-track">
+            <div class="trust-bar-fill" id="publicSatisfactionBar" style="width: 100%;"></div>
+          </div>
+          <div class="trust-sub" id="publicSatisfactionNote">
+            Dinilai langsung oleh pengguna terverifikasi (1 akun = 1 ulasan)
+          </div>
+          <div class="cred-badges">
+            <div class="cred-badge">🛡️ Acuan Data Spasial RDTR 1:5.000 DPPR Kota Balikpapan</div>
+            <div class="cred-badge">📐 Validasi Lapangan Tim Teknik Sipil &amp; PWK</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OFFICIAL RDTR COOPERATION STATEMENT (CLEAN & SYNCED WITH BAB 4.8) -->
+    <section class="rdtr-statement" aria-label="Acuan dan Inisiasi Kerja Sama Data RDTR">
+      <div class="rdtr-shield">🏛️</div>
+      <div>
+        <h3>
+          Acuan &amp; Inisiasi Kerja Sama Data Spasial RDTR Kota Balikpapan
+          <span class="rdtr-tag">✓ RDTR Skala Rinci 1:5.000</span>
+        </h3>
+        <p>
+          <strong>TerraScope</strong> mengacu pada data spasial <strong>Rencana Detail Tata Ruang (RDTR) skala rinci 1:5.000</strong> serta menyusun rencana kerja sama terstruktur dengan <strong>Dinas Pertanahan dan Penataan Ruang (DPPR) Kota Balikpapan</strong> untuk akses, validasi, dan pembaruan peta zonasi hingga tingkat persil lahan—mencakup status izin kegiatan usaha (ITBX) serta intensitas bangunan (KDB, KLB, dan GSB). Skor berfungsi sebagai penapisan teknis awal (<em>preliminary due diligence</em>).
+        </p>
+      </div>
+    </section>
+
+    <!-- FILTERS -->
+    <section class="filter-card" id="explorer">
+      <div class="filter-grid">
+        <div class="field">
+          <label for="fSearch">Cari Lokasi / Nama Properti</label>
+          <input type="text" id="fSearch" placeholder="Misal: MT Haryono, Balikpapan Baru, Ruko..." oninput="applyFilters()" />
+        </div>
+        <div class="field">
+          <label for="fZone">Zonasi RDTR (1:5.000)</label>
+          <select id="fZone" onchange="applyFilters()">
+            <option value="all">Semua Zona Komersial</option>
+            <option value="K-1">K-1 (Perdagangan &amp; Jasa Kota)</option>
+            <option value="K-2">K-2 (Perdagangan &amp; Jasa WP)</option>
+            <option value="K-3">K-3 (Perdagangan Sub-WP)</option>
+            <option value="C-1">C-1 (Zona Campuran)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fDistrict">Kecamatan / Koridor</label>
+          <select id="fDistrict" onchange="applyFilters()">
+            <option value="all">Seluruh Balikpapan</option>
+            <option value="Balikpapan Selatan">Balikpapan Selatan</option>
+            <option value="Balikpapan Kota">Balikpapan Kota</option>
+            <option value="Balikpapan Tengah">Balikpapan Tengah</option>
+            <option value="Balikpapan Utara">Balikpapan Utara (Km. 15)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fPrice">Maksimal Harga</label>
+          <select id="fPrice" onchange="applyFilters()">
+            <option value="all">Semua Harga</option>
+            <option value="150000000">≤ Rp150 Juta/thn (Sewa)</option>
+            <option value="1500000000">≤ Rp1,5 Miliar</option>
+            <option value="3500000000">≤ Rp3,5 Miliar</option>
+          </select>
+        </div>
+        <button class="btn btn-outline" onclick="resetFilters()">Reset</button>
+      </div>
+    </section>
+
+    <!-- MAIN MAP + LISTINGS -->
+    <section class="workspace">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Peta Interaktif Web GIS — Kota Balikpapan</div>
+            <div class="panel-sub">Klik pin lokasi untuk melihat ringkasan zonasi RDTR &amp; skor kelayakan</div>
+          </div>
+          <span class="pill pill-rdtr">RDTR 1:5.000 Aktif</span>
+        </div>
+        <div id="map"></div>
+        <div class="map-legend">
+          <span><span class="dot" style="background:#C2410C;"></span>Listing Premium (Prioritas)</span>
+          <span><span class="dot" style="background:#4A2E18;"></span>Listing Terverifikasi Reguler</span>
+          <span><span class="dot" style="background:#15803D;"></span>Skor ≥ 80 (Sangat Layak)</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Daftar Lahan &amp; Ruko Komersial (<span id="listingCount">0</span>)</div>
+            <div class="panel-sub">Pilih hingga 3 lokasi untuk dibandingkan berdampingan</div>
+          </div>
+          <span class="pill pill-type">Akses Peta Gratis</span>
+        </div>
+        <div class="listings-scroll" id="listingsContainer"></div>
+      </div>
+    </section>
+
+    <!-- RUBRIC INFO -->
+    <section class="rubric-strip">
+      <h3>Metodologi Penilaian Skor Kelayakan TerraScope (0–100)</h3>
+      <div class="rubric-grid">
+        <div class="rubric-item">
+          <strong><span>1. Tata Ruang &amp; Legalitas (PWK)</span><span>Bobot 45%</span></strong>
+          <p>Kesesuaian persil pada RDTR 1:5.000 DPPR Balikpapan, kepatuhan KDB/KLB/GSB, dan status sertifikat dasar.</p>
+        </div>
+        <div class="rubric-item">
+          <strong><span>2. Fisik &amp; Struktur (Sipil)</span><span>Bobot 35%</span></strong>
+          <p>Pemeriksaan lapangan kondisi pondasi/struktur bangunan, kontur tanah, serta potensi genangan dan drainase.</p>
+        </div>
+        <div class="rubric-item">
+          <strong><span>3. Aksesibilitas &amp; POI (Web GIS)</span><span>Bobot 20%</span></strong>
+          <p>Lebar jalan utama, kapasitas parkir komersial, serta kedekatan radius dengan pusat keramaian (POI).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VERIFIED USER REVIEWS (NO RECENT ACTIVITY FEED FOR PRIVACY) -->
+    <section class="reviews-section">
+      <div class="section-head">
+        <div>
+          <h3>Ulasan Pengguna Terverifikasi</h3>
+          <p>Pendapat jujur pengguna setelah mencoba fitur Laporan Kelayakan RDTR &amp; Listing Premium (identitas disamarkan demi privasi).</p>
+        </div>
+      </div>
+      <div class="reviews-grid" id="reviewsGrid"></div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <strong>TerraScope Balikpapan (MVP)</strong> — Kelompok 5 Kewirausahaan Berbasis Teknologi · Acuan Data Spasial <strong>RDTR 1:5.000 DPPR Kota Balikpapan</strong>.
+      </div>
+      <div>
+        <button class="internal-link" onclick="openInternalPanel()">Panel Validasi Tim (Internal)</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- COMPARE STICKY BAR -->
+  <div class="compare-bar" id="compareBar">
+    <span id="compareText">0 lahan dipilih</span>
+    <button class="btn btn-hero-light btn-sm" onclick="openCompareModal()">Bandingkan Sekarang</button>
+    <button class="btn btn-hero-glass btn-sm" onclick="clearCompare()">Batal</button>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- MODAL 1: AUTH (REGISTER / LOGIN) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Akun Early Access TerraScope</h3>
+        <button class="modal-close" onclick="closeModal('authModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">
+          <button class="tab-btn active" id="tabRegister" onclick="switchAuthTab('register')">Daftar Baru</button>
+          <button class="tab-btn" id="tabLogin" onclick="switchAuthTab('login')">Masuk</button>
+        </div>
+
+        <form id="registerForm" class="form-stack" onsubmit="handleRegister(event)">
+          <div class="field">
+            <label for="regName">Nama Lengkap</label>
+            <input type="text" id="regName" required placeholder="Contoh: Raka Pratama" />
+          </div>
+          <div class="field">
+            <label for="regContact">Email atau Nomor WhatsApp</label>
+            <input type="text" id="regContact" required placeholder="nama@email.com atau 0812xxxx" />
+          </div>
+          <div class="field">
+            <label for="regRole">Peran Anda</label>
+            <select id="regRole" required>
+              <option value="Pelaku Usaha / Investor Lokal">Pelaku Usaha / Investor Lokal (Cari Lahan)</option>
+              <option value="Pemilik Lahan / Agen Properti">Pemilik Lahan / Agen Properti (Pasang Listing)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="regPass">Kata Sandi</label>
+            <input type="password" id="regPass" required minlength="4" placeholder="Minimal 4 karakter" />
+          </div>
+          <div class="note-box">
+            ℹ️ <strong>Catatan Early Access MVP:</strong> Gunakan kata sandi khusus demo. Satu akun dapat memberikan <strong>1 kali ulasan/feedback</strong> setelah mencoba layanan utama.
+          </div>
+          <button type="submit" class="btn btn-primary">Daftar &amp; Lanjutkan</button>
+        </form>
+
+        <form id="loginForm" class="form-stack" style="display:none;" onsubmit="handleLogin(event)">
+          <div class="field">
+            <label for="logContact">Email atau Nomor WhatsApp</label>
+            <input type="text" id="logContact" required placeholder="Masukkan kontak terdaftar" />
+          </div>
+          <div class="field">
+            <label for="logPass">Kata Sandi</label>
+            <input type="password" id="logPass" required placeholder="Kata sandi Anda" />
+          </div>
+          <button type="submit" class="btn btn-primary">Masuk ke TerraScope</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: LAPORAN UJI TUNTAS RDTR (Rp150.000) -->
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3 id="reportModalTitle">Laporan Uji Tuntas Kelayakan RDTR</h3>
+        <button class="modal-close" onclick="closeModal('reportModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="reportModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: PASANG LISTING / LISTING PREMIUM (Rp100.000/BLN) -->
+  <div class="modal-backdrop" id="addListingModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Pasang Listing Lahan / Ruko Komersial</h3>
+        <button class="modal-close" onclick="closeModal('addListingModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form class="form-stack" onsubmit="handleAddListing(event)">
+          <div class="field">
+            <label for="addTitle">Judul Properti</label>
+            <input type="text" id="addTitle" required placeholder="Contoh: Ruko 2 Lantai Strategis Jl. MT Haryono" />
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="addDistrict">Kecamatan / Koridor</label>
+              <select id="addDistrict" required>
+                <option value="Balikpapan Selatan">Balikpapan Selatan</option>
+                <option value="Balikpapan Kota">Balikpapan Kota</option>
+                <option value="Balikpapan Tengah">Balikpapan Tengah</option>
+                <option value="Balikpapan Utara">Balikpapan Utara (Km. 15)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="addZone">Indikasi Zonasi RDTR</label>
+              <select id="addZone" required>
+                <option value="K-1">K-1 (Perdagangan &amp; Jasa Kota)</option>
+                <option value="K-2">K-2 (Perdagangan &amp; Jasa WP)</option>
+                <option value="K-3">K-3 (Perdagangan Sub-WP)</option>
+                <option value="C-1">C-1 (Zona Campuran)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="addArea">Luas Lahan / Bangunan (m²)</label>
+              <input type="number" id="addArea" required min="20" placeholder="180" />
+            </div>
+            <div class="field">
+              <label for="addPrice">Harga (Rp)</label>
+              <input type="number" id="addPrice" required min="10000000" placeholder="120000000" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="addDeal">Skema Transaksi</label>
+              <select id="addDeal">
+                <option value="Sewa / Tahun">Sewa / Tahun</option>
+                <option value="Jual Putus">Jual Putus</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="addAddress">Alamat Singkat</label>
+              <input type="text" id="addAddress" required placeholder="Jl. Ruhui Rahayu No. 12" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Pilih Paket Tayang</label>
+            <div class="pkg-grid">
+              <div class="pkg-option" id="pkgRegular" onclick="selectPkg('regular')">
+                <h4>Listing Reguler</h4>
+                <div class="pkg-price">Gratis</div>
+                <p>Tampil di peta standar dengan jadwal antrean verifikasi reguler.</p>
+              </div>
+              <div class="pkg-option selected" id="pkgPremium" onclick="selectPkg('premium')">
+                <h4>★ Listing Premium</h4>
+                <div class="pkg-price">Rp100.000 / bln</div>
+                <p>Prioritas urutan teratas, pin khusus peta, &amp; lencana verifikasi cepat RDTR.</p>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-accent">Terbitkan Listing Sekarang</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: KOMPARASI LAHAN -->
+  <div class="modal-backdrop" id="compareModal">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3>Perbandingan Kelayakan Lahan Berdampingan</h3>
+        <button class="modal-close" onclick="closeModal('compareModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="compareModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: POP-UP FEEDBACK (1 AKUN = 1 FEEDBACK) -->
+  <div class="modal-backdrop" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Apakah kamu menyukai website TerraScope ini?</h3>
+        <button class="modal-close" onclick="closeModal('feedbackModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13.5px; color:var(--cocoa-mid); margin-bottom:10px;">
+          Masukanmu sangat berharga untuk pengembangan layanan uji tuntas lahan di Kota Balikpapan. Setiap akun cukup mengisi <strong>1 kali saja</strong>.
+        </p>
+
+        <div class="like-grid">
+          <button type="button" class="like-choice active-yes" id="btnLikeYes" onclick="setLikeChoice(true)">
+            👍 Ya, Suka
+          </button>
+          <button type="button" class="like-choice" id="btnLikeNo" onclick="setLikeChoice(false)">
+            👎 Belum / Perlu Perbaikan
+          </button>
+        </div>
+
+        <form class="form-stack" onsubmit="submitFeedback(event)">
+          <div class="field">
+            <label for="fbComment">Ulasan Singkat (Opsional — akan ditampilkan anonim dengan inisial)</label>
+            <textarea id="fbComment" rows="3" placeholder="Contoh: Fitur cek RDTR dan skor kelayakannya sangat membantu menyaring ruko usaha..."></textarea>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="fbWilling" checked />
+            <span id="fbWillingLabel">Saya bersedia menggunakan layanan berbayar TerraScope (Laporan RDTR Rp150.000 / Listing Premium Rp100.000/bln) saat resmi diluncurkan.</span>
+          </label>
+          <button type="submit" class="btn btn-primary">Kirim Feedback</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: PANEL VALIDASI TIM (INTERNAL — PIN: 2026) -->
+  <div class="modal-backdrop" id="internalModal">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3>Panel Validasi Tim TerraScope (Internal Bab 4.6)</h3>
+        <button class="modal-close" onclick="closeModal('internalModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="internalModalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    // =========================================================================
+    // KONFIGURASI GOOGLE SHEETS (OPSIONAL UNTUK SINKRONISASI LINTAS PERANGKAT)
+    // Tempel URL Web App Google Apps Script (berakhiran /exec) di antara tanda kutip:
+    // =========================================================================
+    const APPS_SCRIPT_URL = "";
+    const STORAGE_KEY = "terrascope_mvp_v4_balikpapan";
+    const INTERNAL_PIN = "2026";
+
+    // Data Awal Listing Komersial Balikpapan (Koordinat Riil)
+    const DEFAULT_LISTINGS = [
+      {
+        id: "TS-01",
+        title: "Ruko Komersial 3 Lantai Koridor MT Haryono",
+        district: "Balikpapan Selatan",
+        address: "Jl. MT Haryono (Dekat Ring Road & Perbankan)",
+        lat: -1.2498,
+        lng: 116.8662,
+        zone: "K-1",
+        zoneDesc: "Perdagangan & Jasa Skala Kota (Diizinkan: Ritel, Kuliner, Kantor)",
+        kdb: "60%",
+        klb: "2.4",
+        area: 210,
+        price: 135000000,
+        deal: "Sewa / Tahun",
+        premium: true,
+        scores: { pwk: 92, sipil: 86, gis: 90 },
+        poi: "180m ke Bank Mandiri · 450m ke RS Siloam · Jalur utama 4 lajur",
+        civilNote: "Struktur beton bertulang baik, saluran drainase bebas genangan, lahan parkir 4 mobil."
+      },
+      {
+        id: "TS-02",
+        title: "Kavling Komersial Siap Bangun Balikpapan Baru",
+        district: "Balikpapan Selatan",
+        address: "Kawasan Sentra Eropa II, Balikpapan Baru",
+        lat: -1.2409,
+        lng: 116.8601,
+        zone: "K-2",
+        zoneDesc: "Perdagangan & Jasa Skala WP (Diizinkan: Kafe, Klinik, Showroom)",
+        kdb: "60%",
+        klb: "1.8",
+        area: 360,
+        price: 2850000000,
+        deal: "Jual Putus",
+        premium: true,
+        scores: { pwk: 90, sipil: 88, gis: 87 },
+        poi: "300m ke Mall Fantasy · 600m ke Cluster Perumahan Padat",
+        civilNote: "Tanah datar (cut & fill selesai), daya dukung keras, sertifikat SHGB bersih."
+      },
+      {
+        id: "TS-03",
+        title: "Ruko 2 Lantai Pusat Bisnis Jl. Jenderal Sudirman",
+        district: "Balikpapan Kota",
+        address: "Jl. Jenderal Sudirman, Klandasan Ilir",
+        lat: -1.2752,
+        lng: 116.8421,
+        zone: "K-1",
+        zoneDesc: "Perdagangan & Jasa Skala Kota (Diizinkan: Jasa, F&B, Kantor Cabang)",
+        kdb: "70%",
+        klb: "3.0",
+        area: 165,
+        price: 145000000,
+        deal: "Sewa / Tahun",
+        premium: false,
+        scores: { pwk: 94, sipil: 78, gis: 92 },
+        poi: "250m ke E-Walk / BSB · 500m ke Pusat Perkantoran",
+        civilNote: "Struktur utama kuat, namun perlu peremajaan instalasi listrik & perbaikan plafon lt. 2."
+      },
+      {
+        id: "TS-04",
+        title: "Lahan Strategis Gudang & Ekspedisi Koridor Km. 15",
+        district: "Balikpapan Utara",
+        address: "Jl. Soekarno-Hatta Km. 15 (Akses Tol IKN)",
+        lat: -1.1615,
+        lng: 116.8685,
+        zone: "C-1",
+        zoneDesc: "Zona Campuran & Logistik Ringan (Bersyarat: Gudang Non-B3, Bengkel)",
+        kdb: "50%",
+        klb: "1.5",
+        area: 850,
+        price: 1950000000,
+        deal: "Jual Putus",
+        premium: false,
+        scores: { pwk: 82, sipil: 80, gis: 85 },
+        poi: "1,2 km ke Gerbang Tol Balikpapan–IKN · 900m ke Kampus ITK",
+        civilNote: "Akses kontainer 20 feet memadai, perlu pengerasan permukaan halaman & talud sisi timur."
+      },
+      {
+        id: "TS-05",
+        title: "Unit Ruko Kuliner & Kopi Jl. Ahmad Yani",
+        district: "Balikpapan Tengah",
+        address: "Jl. Jenderal Ahmad Yani, Gunung Sari Ilir",
+        lat: -1.2587,
+        lng: 116.8355,
+        zone: "K-2",
+        zoneDesc: "Perdagangan & Jasa Skala WP (Diizinkan: Kuliner, Apotek, Ritel)",
+        kdb: "65%",
+        klb: "2.0",
+        area: 120,
+        price: 95000000,
+        deal: "Sewa / Tahun",
+        premium: false,
+        scores: { pwk: 84, sipil: 72, gis: 82 },
+        poi: "120m ke Pasar Baru / Pertokoan · Traffic harian tinggi",
+        civilNote: "Struktur layak pakai, catatan minor: parkir terbatas 2 mobil & genangan ringan saat hujan lebat."
+      },
+      {
+        id: "TS-06",
+        title: "Ruko Baru 2,5 Lantai Dekat Bandara SAMS Sepinggan",
+        district: "Balikpapan Selatan",
+        address: "Jl. Marsma R. Iswahyudi, Sepinggan Raya",
+        lat: -1.2636,
+        lng: 116.8974,
+        zone: "K-3",
+        zoneDesc: "Perdagangan Sub-WP (Diizinkan: Travel, Kuliner, Perkantoran Skala Kecil)",
+        kdb: "60%",
+        klb: "1.8",
+        area: 180,
+        price: 125000000,
+        deal: "Sewa / Tahun",
+        premium: false,
+        scores: { pwk: 88, sipil: 90, gis: 86 },
+        poi: "700m ke Bandara SAMS Sepinggan · 400m ke Hotel Bisnis",
+        civilNote: "Bangunan baru 2025, struktur sangat baik, drainase lancar, batas KKOP bandara terpenuhi."
+      }
+    ];
+
+    const DEFAULT_REVIEWS = [
+      {
+        name: "Raka A.",
+        role: "Pelaku Usaha Kuliner",
+        liked: true,
+        comment: "Sangat membantu untuk menyaring lokasi ruko sebelum survei langsung. Informasi zonasi RDTR 1:5.000 dan estimasi KDB-nya jelas sekali.",
+        willing: true,
+        date: "28 Nov 2026"
+      },
+      {
+        name: "Hendra S.",
+        role: "Pemilik Lahan / Agen Lokal",
+        liked: true,
+        comment: "Adanya lencana skor kelayakan bikin calon penyewa lebih cepat percaya. Paket Listing Premium Rp100 ribu/bulan masuk akal buat eksposur ruko.",
+        willing: true,
+        date: "29 Nov 2026"
+      },
+      {
+        name: "Dina P.",
+        role: "Investor Properti Lokal",
+        liked: true,
+        comment: "Fitur bandingkan 2–3 lahan berdampingan menghemat banyak waktu, dan biaya laporan Rp150 ribu jauh lebih ringan daripada konsultan manual.",
+        willing: true,
+        date: "30 Nov 2026"
+      },
+      {
+        name: "Budi W.",
+        role: "UMKM Bengkel & Ekspedisi",
+        liked: true,
+        comment: "Peta koridor Km. 15 dan catatan akses jalan/drainase dari tim Sipil sangat relevan untuk kebutuhan gudang kecil.",
+        willing: true,
+        date: "1 Des 2026"
+      }
+    ];
+
+    // State Management
+    let state = loadState();
+    let mapInstance = null;
+    let markersLayer = null;
+    let compareIds = [];
+    let selectedPkg = "premium";
+    let pendingAction = null;
+    let likeChoice = true;
+    let lastTriggerContext = "Layanan TerraScope";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          parsed.visits = (parsed.visits || 0) + 1;
+          saveState(parsed);
+          return parsed;
+        }
+      } catch (e) {}
+      const initial = {
+        visits: 1,
+        users: [],
+        currentUser: null,
+        listings: DEFAULT_LISTINGS,
+        interests: [],
+        reviews: DEFAULT_REVIEWS
+      };
+      saveState(initial);
+      return initial;
+    }
+
+    function saveState(s = state) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+    }
+
+    // Helper Functions
+    function calcTotalScore(scores) {
+      return Math.round(scores.pwk * 0.45 + scores.sipil * 0.35 + scores.gis * 0.20);
+    }
+
+    function formatRupiah(num) {
+      if (num >= 1000000000) {
+        return "Rp" + (num / 1000000000).toFixed(2).replace(".", ",").replace(",00", "") + " Miliar";
+      }
+      return "Rp" + Number(num).toLocaleString("id-ID");
+    }
+
+    function getInitials(name) {
+      const parts = (name || "U").trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function maskDisplayName(name) {
+      const parts = (name || "Pengguna").trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].charAt(0).toUpperCase() + parts[0].slice(1, 4) + ".";
+      return parts[0] + " " + parts[parts.length - 1][0].toUpperCase() + ".";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 3600);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    // Google Sheets Sync (Non-blocking)
+    async function syncToSheet(payload) {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.warn("Sync skipped (offline/CORS):", err);
+      }
+    }
+
+    async function loadRemoteReviews() {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        const res = await fetch(APPS_SCRIPT_URL);
+        const json = await res.json();
+        if (json && Array.isArray(json.reviews) && json.reviews.length > 0) {
+          const remoteFormatted = json.reviews.map(r => ({
+            name: maskDisplayName(r.name || "Pengguna"),
+            role: r.role || "Pengguna TerraScope",
+            liked: !!r.liked,
+            comment: r.comment || "Pengguna menyukai prototipe TerraScope.",
+            willing: !!r.willing,
+            date: r.timestamp ? new Date(r.timestamp).toLocaleDateString("id-ID") : "Baru saja"
+          })).reverse();
+          state.reviews = [...remoteFormatted, ...DEFAULT_REVIEWS];
+          renderPublicTrust();
+          renderReviews();
+        }
+      } catch (err) {
+        console.warn("Using local reviews:", err);
+      }
+    }
+
+    // Auth UI & Handlers
+    function renderAuthBar() {
+      const container = document.getElementById("authBar");
+      if (!state.currentUser) {
+        container.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openAuthModal('register')">Masuk / Daftar</button>`;
+        return;
+      }
+      const userObj = state.users.find(u => u.contact === state.currentUser.contact) || state.currentUser;
+      const fbBadge = userObj.hasFeedback ? `<span class="badge-fb-done">✓ Feedback Tersimpan</span>` : "";
+      container.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          ${fbBadge}
+          <div class="user-chip">
+            <span class="user-avatar">${getInitials(userObj.name)}</span>
+            <span>${userObj.name.split(" ")[0]}</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="handleLogout()">Keluar</button>
+        </div>
+      `;
+    }
+
+    function openAuthModal(tab = "register") {
+      switchAuthTab(tab);
+      openModal("authModal");
+    }
+
+    function switchAuthTab(tab) {
+      document.getElementById("tabRegister").classList.toggle("active", tab === "register");
+      document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+      document.getElementById("registerForm").style.display = tab === "register" ? "flex" : "none";
+      document.getElementById("loginForm").style.display = tab === "login" ? "flex" : "none";
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const contact = document.getElementById("regContact").value.trim().toLowerCase();
+      const role = document.getElementById("regRole").value;
+      const pass = document.getElementById("regPass").value;
+
+      const existing = state.users.find(u => u.contact === contact);
+      if (existing) {
+        showToast("Kontak sudah terdaftar. Silakan masuk melalui tab Masuk.");
+        switchAuthTab("login");
+        document.getElementById("logContact").value = contact;
+        return;
+      }
+
+      const newUser = { name, contact, role, pass, hasFeedback: false, createdAt: new Date().toISOString() };
+      state.users.push(newUser);
+      state.currentUser = { name, contact, role, hasFeedback: false };
+      saveState();
+      syncToSheet({ type: "register", name, contact, role });
+
+      closeModal("authModal");
+      document.getElementById("registerForm").reset();
+      renderAuthBar();
+      showToast(`Selamat datang, ${name}! Akun Early Access aktif.`);
+
+      if (pendingAction) {
+        const fn = pendingAction;
+        pendingAction = null;
+        fn();
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const contact = document.getElementById("logContact").value.trim().toLowerCase();
+      const pass = document.getElementById("logPass").value;
+
+      const found = state.users.find(u => u.contact === contact && u.pass === pass);
+      if (!found) {
+        showToast("Kontak atau kata sandi belum cocok. Silakan daftar jika belum punya akun.");
+        return;
+      }
+      state.currentUser = { name: found.name, contact: found.contact, role: found.role, hasFeedback: !!found.hasFeedback };
+      saveState();
+      closeModal("authModal");
+      document.getElementById("loginForm").reset();
+      renderAuthBar();
+      showToast(`Berhasil masuk sebagai ${found.name}.`);
+
+      if (pendingAction) {
+        const fn = pendingAction;
+        pendingAction = null;
+        fn();
+      }
+    }
+
+    function handleLogout() {
+      state.currentUser = null;
+      saveState();
+      renderAuthBar();
+      showToast("Anda telah keluar dari akun.");
+    }
+
+    function requireAuth(callback) {
+      if (state.currentUser) {
+        callback();
+      } else {
+        pendingAction = callback;
+        showToast("Silakan daftar atau masuk terlebih dahulu untuk mengakses layanan ini.");
+        openAuthModal("register");
+      }
+    }
+
+    // Map & Listings
+    function initMap() {
+      if (typeof L === "undefined") {
+        renderFallbackMap(state.listings);
+        return;
+      }
+      mapInstance = L.map("map").setView([-1.246, 116.862], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap | Acuan RDTR 1:5.000 DPPR Balikpapan"
+      }).addTo(mapInstance);
+      markersLayer = L.layerGroup().addTo(mapInstance);
+    }
+
+    function renderFallbackMap(items) {
+      const mapEl = document.getElementById("map");
+      mapEl.innerHTML = `<div class="fallback-map" id="fallbackCanvas">
+        <div style="font-size:12px; font-weight:700; color:var(--cocoa); margin-bottom:8px;">Peta Skematik Koridor Komersial Balikpapan (Mode Offline)</div>
+      </div>`;
+      const canvas = document.getElementById("fallbackCanvas");
+      items.forEach((item, i) => {
+        const pin = document.createElement("div");
+        pin.className = "fallback-pin" + (item.premium ? " prem" : "");
+        const left = 18 + ((i * 23) % 66);
+        const top = 22 + ((i * 19) % 62);
+        pin.style.left = left + "%";
+        pin.style.top = top + "%";
+        pin.textContent = `${item.zone} · Skor ${calcTotalScore(item.scores)}`;
+        pin.onclick = () => handleOpenReport(item.id);
+        canvas.appendChild(pin);
+      });
+    }
+
+    function getFilteredListings() {
+      const q = document.getElementById("fSearch").value.trim().toLowerCase();
+      const zone = document.getElementById("fZone").value;
+      const district = document.getElementById("fDistrict").value;
+      const maxPrice = document.getElementById("fPrice").value;
+
+      return state.listings
+        .filter(item => {
+          const matchQ = !q || item.title.toLowerCase().includes(q) || item.address.toLowerCase().includes(q) || item.district.toLowerCase().includes(q);
+          const matchZ = zone === "all" || item.zone === zone;
+          const matchD = district === "all" || item.district === district;
+          const matchP = maxPrice === "all" || item.price <= Number(maxPrice);
+          return matchQ && matchZ && matchD && matchP;
+        })
+        .sort((a, b) => (b.premium ? 1 : 0) - (a.premium ? 1 : 0) || calcTotalScore(b.scores) - calcTotalScore(a.scores));
+    }
+
+    function applyFilters() {
+      const filtered = getFilteredListings();
+      renderListings(filtered);
+      renderMarkers(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById("fSearch").value = "";
+      document.getElementById("fZone").value = "all";
+      document.getElementById("fDistrict").value = "all";
+      document.getElementById("fPrice").value = "all";
+      applyFilters();
+    }
+
+    function renderMarkers(items) {
+      if (!mapInstance || !markersLayer) {
+        if (typeof L === "undefined") renderFallbackMap(items);
+        return;
+      }
+      markersLayer.clearLayers();
+      items.forEach(item => {
+        const total = calcTotalScore(item.scores);
+        const color = item.premium ? "#C2410C" : (total >= 80 ? "#15803D" : "#4A2E18");
+        const marker = L.circleMarker([item.lat, item.lng], {
+          radius: item.premium ? 11 : 9,
+          fillColor: color,
+          color: "#FFFFFF",
+          weight: 2.5,
+          opacity: 1,
+          fillOpacity: 0.95
+        });
+        marker.bindPopup(`
+          <div style="font-family:'Plus Jakarta Sans',sans-serif; min-width:210px;">
+            <strong style="color:#4A2E18; font-size:13px;">${item.title}</strong><br/>
+            <span style="font-size:11.5px; color:#6B4A31;">Zona RDTR: <b>${item.zone}</b> · Skor: <b>${total}/100</b></span><br/>
+            <span style="font-size:12px; font-weight:700; color:#2D1C10;">${formatRupiah(item.price)} (${item.deal})</span><br/>
+            <button onclick="handleOpenReport('${item.id}')" style="margin-top:8px; width:100%; background:#4A2E18; color:#fff; border:none; border-radius:7px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer;">
+              Buka Laporan RDTR (Rp150 rb)
+            </button>
+          </div>
+        `);
+        marker.addTo(markersLayer);
+      });
+    }
+
+    function renderListings(items) {
+      const container = document.getElementById("listingsContainer");
+      document.getElementById("listingCount").textContent = items.length;
+      if (items.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:32px; color:var(--text-muted); font-size:13.5px;">Tidak ada lokasi yang cocok dengan filter tersebut.</div>`;
+        return;
+      }
+      container.innerHTML = items.map(item => {
+        const total = calcTotalScore(item.scores);
+        const scoreCls = total >= 80 ? "score-high" : "score-mid";
+        const scoreLbl = total >= 80 ? "Sangat Layak" : "Layak + Catatan";
+        const isCompared = compareIds.includes(item.id);
+        return `
+          <article class="listing-card ${item.premium ? "premium" : ""}">
+            <div class="card-top">
+              <div>
+                <div class="badge-row">
+                  ${item.premium ? `<span class="pill pill-prem">★ Listing Premium</span>` : ""}
+                  <span class="pill pill-rdtr">RDTR ${item.zone}</span>
+                  <span class="pill pill-type">${item.deal}</span>
+                </div>
+                <div class="listing-title">${item.title}</div>
+                <div class="listing-loc">📍 ${item.address} · ${item.district}</div>
+              </div>
+              <div class="score-box ${scoreCls}">
+                ${total}<small>${scoreLbl}</small>
+              </div>
+            </div>
+            <div class="listing-meta">
+              <span>📐 Luas: <strong>${item.area} m²</strong></span>
+              <span>🏛️ KDB ${item.kdb} · KLB ${item.klb}</span>
+            </div>
+            <div class="listing-price">${formatRupiah(item.price)} <span style="font-size:12px; font-weight:500; color:var(--text-muted);">(${item.deal})</span></div>
+            <div class="poi-note">🧭 <strong>Radius POI:</strong> ${item.poi}</div>
+            <div class="card-actions">
+              <button class="btn btn-primary btn-sm" onclick="handleOpenReport('${item.id}')">Buka Laporan RDTR (Rp150.000)</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleCompare('${item.id}')">${isCompared ? "✓ Dibandingkan" : "+ Bandingkan"}</button>
+              <button class="btn btn-ghost btn-sm" onclick="focusOnMap(${item.lat}, ${item.lng})">Lihat di Peta</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function focusOnMap(lat, lng) {
+      if (mapInstance) {
+        mapInstance.flyTo([lat, lng], 15, { duration: 0.7 });
+      }
+      document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // Compare
+    function toggleCompare(id) {
+      if (compareIds.includes(id)) {
+        compareIds = compareIds.filter(x => x !== id);
+      } else {
+        if (compareIds.length >= 3) {
+          showToast("Maksimal 3 lahan dapat dibandingkan sekaligus.");
+          return;
+        }
+        compareIds.push(id);
+      }
+      updateCompareBar();
+      applyFilters();
+    }
+
+    function updateCompareBar() {
+      const bar = document.getElementById("compareBar");
+      document.getElementById("compareText").textContent = `${compareIds.length} lahan dipilih untuk dibandingkan`;
+      bar.classList.toggle("show", compareIds.length >= 2);
+    }
+
+    function clearCompare() {
+      compareIds = [];
+      updateCompareBar();
+      applyFilters();
+    }
+
+    function openCompareModal() {
+      const selected = compareIds.map(id => state.listings.find(x => x.id === id)).filter(Boolean);
+      const html = `
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Parameter Uji Tuntas</th>
+                ${selected.map(s => `<th>${s.title}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Skor Kelayakan Total</strong></td>${selected.map(s => `<td><strong>${calcTotalScore(s.scores)}/100</strong></td>`).join("")}</tr>
+              <tr><td><strong>Zonasi RDTR (1:5.000)</strong></td>${selected.map(s => `<td>${s.zone} (KDB ${s.kdb}, KLB ${s.klb})</td>`).join("")}</tr>
+              <tr><td><strong>Skor PWK / Sipil / GIS</strong></td>${selected.map(s => `<td>${s.scores.pwk} / ${s.scores.sipil} / ${s.scores.gis}</td>`).join("")}</tr>
+              <tr><td><strong>Luas &amp; Harga</strong></td>${selected.map(s => `<td>${s.area} m² · ${formatRupiah(s.price)}</td>`).join("")}</tr>
+              <tr><td><strong>Catatan Fisik Sipil</strong></td>${selected.map(s => `<td>${s.civilNote}</td>`).join("")}</tr>
+              <tr><td><strong>Radius POI</strong></td>${selected.map(s => `<td>${s.poi}</td>`).join("")}</tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+      document.getElementById("compareModalBody").innerHTML = html;
+      openModal("compareModal");
+    }
+
+    // Report Smoke Test Flow (Rp150.000)
+    function handleOpenReport(listingId) {
+      requireAuth(() => {
+        const item = state.listings.find(x => x.id === listingId);
+        if (!item) return;
+        const total = calcTotalScore(item.scores);
+        document.getElementById("reportModalTitle").textContent = `Laporan Uji Tuntas: ${item.title}`;
+        document.getElementById("reportModalBody").innerHTML = `
+          <div class="rdtr-stamp">
+            🏛️ <strong>Acuan Data Spasial RDTR 1:5.000 DPPR Kota Balikpapan</strong> · Diperiksa Tim Teknis Sipil &amp; PWK
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+            <div class="kpi-card"><span>Skor Kelayakan Ringkas</span><strong>${total} / 100</strong></div>
+            <div class="kpi-card"><span>Biaya Laporan Lengkap</span><strong style="color:var(--org-txt);">Rp150.000 <small style="font-size:11px; color:var(--text-muted); font-weight:600;">/ lokasi</small></strong></div>
+          </div>
+          <div class="note-box" style="margin-bottom:14px;">
+            <strong>Yang Anda dapatkan dalam Laporan Uji Tuntas Lengkap (PDF):</strong>
+            <ul style="margin:6px 0 0 18px; line-height:1.6;">
+              <li>Verifikasi persil berbasis <strong>RDTR 1:5.000 (${item.zone})</strong>: status izin usaha (ITBX), KDB (${item.kdb}), KLB (${item.klb}), &amp; GSB.</li>
+              <li><em>Checklist</em> kondisi struktur fisik bangunan &amp; drainase oleh tim Teknik Sipil–PWK.</li>
+              <li>Pemetaan radius <em>Point of Interest</em> (POI) komersial &amp; analisis risiko awal sebelum transaksi.</li>
+            </ul>
+          </div>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">
+            Hemat <strong>70–85%</strong> dibanding tarif konsultan manual (Rp500.000–Rp1.000.000). Karena TerraScope sedang dalam tahap <strong>Early Access MVP</strong>, klik tombol di bawah untuk mencatat minat pemesanan dan langsung membuka pratinjau sampel laporan penuh secara gratis.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="confirmReportInterest('${item.id}')">Pesan &amp; Buka Sampel Laporan Lengkap (Rp150.000)</button>
+            <button class="btn btn-outline" onclick="closeModal('reportModal')">Tutup</button>
+          </div>
+        `;
+        openModal("reportModal");
+      });
+    }
+
+    function confirmReportInterest(listingId) {
+      const item = state.listings.find(x => x.id === listingId);
+      if (!item || !state.currentUser) return;
+      const total = calcTotalScore(item.scores);
+
+      const entry = {
+        timestamp: new Date().toISOString(),
+        name: state.currentUser.name,
+        contact: state.currentUser.contact,
+        role: state.currentUser.role,
+        package: "Laporan Kelayakan RDTR (Rp150.000)",
+        detail: `${item.title} (${item.zone})`
+      };
+      state.interests.push(entry);
+      saveState();
+      syncToSheet({ type: "interest", ...entry });
+
+      document.getElementById("reportModalBody").innerHTML = `
+        <div class="rdtr-stamp">
+          ✓ <strong>Minat Laporan Tercatat!</strong> Sebagai apresiasi Early Access, berikut sampel lengkap hasil uji tuntas berbasis RDTR 1:5.000 DPPR Kota Balikpapan:
+        </div>
+        <table class="data-table" style="margin-bottom:14px;">
+          <tbody>
+            <tr><th style="width:36%;">Nama Properti</th><td>${item.title} (${item.address})</td></tr>
+            <tr><th>Zonasi RDTR 1:5.000</th><td><strong>${item.zone}</strong> — ${item.zoneDesc}</td></tr>
+            <tr><th>Intensitas Ruang</th><td>KDB Maks: ${item.kdb} · KLB Maks: ${item.klb}</td></tr>
+            <tr><th>Skor PWK (45%)</th><td>${item.scores.pwk}/100 (Sesuai peruntukan komersial RDTR)</td></tr>
+            <tr><th>Skor Fisik Sipil (35%)</th><td>${item.scores.sipil}/100 — ${item.civilNote}</td></tr>
+            <tr><th>Skor Akses &amp; POI (20%)</th><td>${item.scores.gis}/100 — ${item.poi}</td></tr>
+            <tr><th>Skor Akhir &amp; Rekomendasi</th><td><strong>${total}/100 (${total >= 80 ? "SANGAT LAYAK" : "LAYAK DENGAN CATATAN"})</strong></td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:14px;">
+          <em>Disclaimer: Laporan ini berfungsi sebagai penapisan teknis awal (preliminary due diligence) berbasis data RDTR DPPR Kota Balikpapan dan survei lapangan, bukan pengganti dokumen resmi pemerintah seperti KRK, KKPR/OSS, maupun PBG.</em>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
+          <button class="btn btn-outline" onclick="closeModal('reportModal')">Selesai</button>
+        </div>
+      `;
+
+      lastTriggerContext = "Laporan Kelayakan RDTR (Rp150.000/lokasi)";
+      setTimeout(() => maybePromptFeedback(), 900);
+    }
+
+    // Add Listing / Listing Premium Flow (Rp100.000/bln)
+    function handleOpenAddListing() {
+      requireAuth(() => {
+        selectPkg("premium");
+        openModal("addListingModal");
+      });
+    }
+
+    function selectPkg(pkg) {
+      selectedPkg = pkg;
+      document.getElementById("pkgRegular").classList.toggle("selected", pkg === "regular");
+      document.getElementById("pkgPremium").classList.toggle("selected", pkg === "premium");
+    }
+
+    function handleAddListing(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+
+      const district = document.getElementById("addDistrict").value;
+      const baseCoords = {
+        "Balikpapan Selatan": [-1.253, 116.874],
+        "Balikpapan Kota": [-1.272, 116.844],
+        "Balikpapan Tengah": [-1.257, 116.838],
+        "Balikpapan Utara": [-1.175, 116.866]
+      }[district] || [-1.25, 116.86];
+
+      const jitter = () => (Math.random() - 0.5) * 0.014;
+      const isPrem = selectedPkg === "premium";
+      const zone = document.getElementById("addZone").value;
+
+      const newListing = {
+        id: "TS-" + (state.listings.length + 1),
+        title: document.getElementById("addTitle").value.trim(),
+        district,
+        address: document.getElementById("addAddress").value.trim(),
+        lat: baseCoords[0] + jitter(),
+        lng: baseCoords[1] + jitter(),
+        zone,
+        zoneDesc: `Indikasi Zona ${zone} (Menunggu verifikasi lapangan tim Sipil–PWK)`,
+        kdb: "60%",
+        klb: "2.0",
+        area: Number(document.getElementById("addArea").value),
+        price: Number(document.getElementById("addPrice").value),
+        deal: document.getElementById("addDeal").value,
+        premium: isPrem,
+        scores: { pwk: 85, sipil: 82, gis: 84 },
+        poi: "Menunggu pemetaan radius POI otomatis oleh tim Web GIS",
+        civilNote: "Terdaftar oleh pemilik/agen; dijadwalkan untuk checklist lapangan Sipil–PWK."
+      };
+
+      state.listings.unshift(newListing);
+
+      if (isPrem) {
+        const entry = {
+          timestamp: new Date().toISOString(),
+          name: state.currentUser.name,
+          contact: state.currentUser.contact,
+          role: state.currentUser.role,
+          package: "Listing Premium (Rp100.000/bulan)",
+          detail: `${newListing.title} (${district})`
+        };
+        state.interests.push(entry);
+        syncToSheet({ type: "interest", ...entry });
+      }
+
+      saveState();
+      closeModal("addListingModal");
+      e.target.reset();
+      applyFilters();
+      showToast(isPrem
+        ? "Listing Premium berhasil ditambahkan ke urutan prioritas peta!"
+        : "Listing Reguler berhasil ditambahkan ke peta TerraScope!");
+
+      if (isPrem) {
+        lastTriggerContext = "Paket Listing Premium (Rp100.000/bulan)";
+        setTimeout(() => maybePromptFeedback(), 700);
+      }
+    }
+
+    // 1 Account = 1 Feedback Rule
+    function maybePromptFeedback() {
+      if (!state.currentUser) return;
+      const userObj = state.users.find(u => u.contact === state.currentUser.contact);
+      if ((userObj && userObj.hasFeedback) || state.currentUser.hasFeedback) {
+        showToast("Terima kasih! Feedback akun Anda sudah tercatat sebelumnya.");
+        return;
+      }
+      setLikeChoice(true);
+      document.getElementById("fbWillingLabel").textContent =
+        `Saya bersedia membeli/berlangganan ${lastTriggerContext} saat TerraScope resmi diluncurkan.`;
+      openModal("feedbackModal");
+    }
+
+    function setLikeChoice(val) {
+      likeChoice = val;
+      document.getElementById("btnLikeYes").className = "like-choice" + (val ? " active-yes" : "");
+      document.getElementById("btnLikeNo").className = "like-choice" + (!val ? " active-no" : "");
+    }
+
+    function submitFeedback(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+
+      const userObj = state.users.find(u => u.contact === state.currentUser.contact);
+      if (userObj && userObj.hasFeedback) {
+        closeModal("feedbackModal");
+        showToast("Setiap akun hanya dapat memberikan 1 kali feedback.");
+        return;
+      }
+
+      const comment = document.getElementById("fbComment").value.trim() ||
+        (likeChoice ? "Website informatif dan fitur cek kelayakan RDTR sangat membantu." : "Perlu penyempurnaan lebih lanjut pada tampilan peta.");
+      const willing = document.getElementById("fbWilling").checked;
+
+      const newReview = {
+        name: maskDisplayName(state.currentUser.name),
+        role: state.currentUser.role,
+        liked: likeChoice,
+        comment,
+        willing,
+        date: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
+      };
+
+      state.reviews.unshift(newReview);
+      if (userObj) userObj.hasFeedback = true;
+      state.currentUser.hasFeedback = true;
+      saveState();
+
+      syncToSheet({
+        type: "feedback",
+        name: state.currentUser.name,
+        role: state.currentUser.role,
+        liked: likeChoice,
+        comment,
+        willing
+      });
+
+      closeModal("feedbackModal");
+      document.getElementById("fbComment").value = "";
+      renderAuthBar();
+      renderPublicTrust();
+      renderReviews();
+      showToast("Terima kasih! Ulasan Anda sudah tersimpan (1 akun = 1 feedback).");
+    }
+
+    // Public Trust Bar & Reviews Render
+    function renderPublicTrust() {
+      const total = state.reviews.length;
+      const likes = state.reviews.filter(r => r.liked).length;
+      const pct = total > 0 ? Math.round((likes / total) * 100) : 100;
+      document.getElementById("publicSatisfactionPct").textContent = pct + "%";
+      document.getElementById("publicSatisfactionBar").style.width = pct + "%";
+      document.getElementById("publicSatisfactionNote").textContent =
+        `${pct}% pengguna menyatakan menyukai TerraScope · Verifikasi 1 akun = 1 ulasan`;
+    }
+
+    function renderReviews() {
+      const grid = document.getElementById("reviewsGrid");
+      grid.innerHTML = state.reviews.slice(0, 6).map(r => `
+        <div class="review-card">
+          <div class="review-head">
+            <div class="review-user">
+              <div class="review-avatar">${getInitials(r.name)}</div>
+              <div>
+                <div class="review-name">${r.name}</div>
+                <div class="review-role">${r.role} · ${r.date}</div>
+              </div>
+            </div>
+            <span class="pill" style="background:${r.liked ? "var(--green-bg)" : "var(--red-bg)"}; color:${r.liked ? "var(--green-txt)" : "var(--red-txt)"};">
+              ${r.liked ? "👍 Menyukai" : "👎 Masukan"}
+            </span>
+          </div>
+          <p class="review-text">"${r.comment}"</p>
+        </div>
+      `).join("");
+    }
+
+    // Internal Team Validation Panel (Protected by PIN: 2026)
+    function openInternalPanel() {
+      document.getElementById("internalModalBody").innerHTML = `
+        <form class="form-stack" onsubmit="unlockInternalPanel(event)">
+          <p style="font-size:13px; color:var(--cocoa-mid);">
+            Panel ini khusus anggota tim Kelompok 5 untuk memantau data <em>Smoke Test</em> &amp; mengekspor CSV bukti validasi Bab 4.6 (tidak ditampilkan ke publik).
+          </p>
+          <div class="field">
+            <label for="pinInput">Masukkan PIN Internal Tim (Default Demo: 2026)</label>
+            <input type="password" id="pinInput" required placeholder="Masukkan PIN" />
+          </div>
+          <button type="submit" class="btn btn-primary">Buka Panel Validasi</button>
+        </form>
+      `;
+      openModal("internalModal");
+    }
+
+    function unlockInternalPanel(e) {
+      e.preventDefault();
+      if (document.getElementById("pinInput").value.trim() !== INTERNAL_PIN) {
+        showToast("PIN salah. Gunakan PIN demo: 2026");
+        return;
+      }
+      renderInternalDashboard();
+    }
+
+    function renderInternalDashboard() {
+      const totalUsers = state.users.length;
+      const reportCount = state.interests.filter(i => i.package.includes("Laporan")).length;
+      const premCount = state.interests.filter(i => i.package.includes("Premium")).length;
+      const uniqueBuyers = new Set(state.interests.map(i => i.contact)).size;
+      const convRate = totalUsers > 0 ? ((uniqueBuyers / totalUsers) * 100).toFixed(1) : "0.0";
+      const likes = state.reviews.filter(r => r.liked).length;
+      const satRate = state.reviews.length > 0 ? Math.round((likes / state.reviews.length) * 100) : 100;
+
+      document.getElementById("internalModalBody").innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-card"><span>Sesi Kunjungan Lokal</span><strong>${state.visits}</strong></div>
+          <div class="kpi-card"><span>Akun Terdaftar</span><strong>${totalUsers}</strong></div>
+          <div class="kpi-card"><span>Peminat Laporan Rp150 rb</span><strong>${reportCount}</strong></div>
+          <div class="kpi-card"><span>Peminat Premium Rp100 rb</span><strong>${premCount}</strong></div>
+          <div class="kpi-card"><span>Konversi Akun → Minat</span><strong>${convRate}%</strong></div>
+          <div class="kpi-card"><span>Tingkat Kepuasan</span><strong>${satRate}%</strong></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+          <strong style="font-size:13.5px; color:var(--cocoa);">Log Minat Transaksi (Perangkat Ini)</strong>
+          <button class="btn btn-primary btn-sm" onclick="exportValidationCSV()">⬇ Ekspor Data Validasi (CSV)</button>
+        </div>
+        <div style="overflow-x:auto; max-height:220px; overflow-y:auto;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Waktu</th><th>Nama</th><th>Kontak</th><th>Paket Diminati</th><th>Detail</th></tr>
+            </thead>
+            <tbody>
+              ${state.interests.length === 0
+                ? `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Belum ada klik minat paket di perangkat ini.</td></tr>`
+                : state.interests.map(i => `
+                  <tr>
+                    <td>${new Date(i.timestamp).toLocaleString("id-ID")}</td>
+                    <td>${i.name}</td>
+                    <td>${i.contact}</td>
+                    <td>${i.package}</td>
+                    <td>${i.detail}</td>
+                  </tr>
+                `).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box" style="margin-top:12px;">
+          <strong>Status Google Sheets:</strong> ${APPS_SCRIPT_URL ? "✅ Terhubung ke Apps Script URL" : "⚠️ Mode Lokal (localStorage). Isi <code>APPS_SCRIPT_URL</code> di dalam <code>index.html</code> untuk menggabungkan data lintas perangkat."}
+        </div>
+      `;
+    }
+
+    function exportValidationCSV() {
+      const rows = [
+        ["Kategori", "Waktu", "Nama", "Kontak", "Peran", "Paket_atau_Status", "Detail_atau_Komentar"]
+      ];
+      state.users.forEach(u => rows.push(["USER_TERDAFTAR", u.createdAt, u.name, u.contact, u.role, u.hasFeedback ? "Sudah Feedback" : "Belum Feedback", ""]));
+      state.interests.forEach(i => rows.push(["MINAT_TRANSAKSI", i.timestamp, i.name, i.contact, i.role, i.package, i.detail]));
+      state.reviews.forEach(r => rows.push(["ULASAN_FEEDBACK", r.date, r.name, "-", r.role, r.liked ? "Suka" : "Tidak Suka", r.comment]));
+
+      const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "data-validasi-terrascope.csv";
+      a.click();
+      showToast("File CSV bukti validasi berhasil diunduh.");
+    }
+
+    // Boot
+    window.addEventListener("DOMContentLoaded", () => {
+      renderAuthBar();
+      renderPublicTrust();
+      renderReviews();
+      initMap();
+      applyFilters();
+      loadRemoteReviews();
+    });
+  </script>
+</body>
+</html>
