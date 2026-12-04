@@ -823,28 +823,96 @@
     .pkg-option .pkg-price { font-size: 14px; font-weight: 800; color: var(--org-txt); margin: 3px 0; }
     .pkg-option p { font-size: 11.5px; color: var(--text-muted); }
 
-    /* Feedback Buttons */
-    .like-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
-    .like-choice {
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 10px;
+    /* Feedback Star Rating (Skala 1-5) */
+    .star-rating-box {
+      background: var(--bg-ivory);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 14px 14px;
       text-align: center;
-      font-size: 14px;
+      margin: 12px 0 14px;
+    }
+    .star-picker {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .star-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      font-size: 26px;
+      line-height: 1;
+      color: #D6C7BA;
+      display: grid;
+      place-items: center;
+      transition: transform 0.14s ease, color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .star-btn:hover {
+      transform: translateY(-2px) scale(1.06);
+      border-color: #F59E0B;
+    }
+    .star-btn.lit {
+      color: #F59E0B;
+      border-color: #FCD34D;
+      background: #FFFBEB;
+    }
+    .star-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
       font-weight: 700;
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .star-status-pill.tone-low { background: var(--red-bg); color: var(--red-txt); }
+    .star-status-pill.tone-mid { background: var(--amber-bg); color: var(--amber-txt); }
+    .star-status-pill.tone-high { background: var(--green-bg); color: var(--green-txt); }
+    .star-scale-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .review-rating-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+    .review-stars {
+      font-size: 14px;
+      letter-spacing: 1px;
+      color: #F59E0B;
+      line-height: 1;
+    }
+    .review-stars .star-off { color: #DDD2C8; }
+    .dist-bar-wrap {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .dist-chip {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 11.5px;
       color: var(--cocoa);
-      transition: all 0.15s;
     }
-    .like-choice.active-yes {
-      border-color: var(--green-txt);
-      background: var(--green-bg);
-      color: var(--green-txt);
-    }
-    .like-choice.active-no {
-      border-color: var(--red-txt);
-      background: var(--red-bg);
-      color: var(--red-txt);
-    }
+    .dist-chip strong { display: block; font-size: 14px; color: var(--cocoa-dark); }
     .check-row {
       display: flex;
       align-items: flex-start;
@@ -978,17 +1046,17 @@
           </div>
         </div>
 
-        <!-- PUBLIC TRUST BAR (Only Satisfaction Rate + Credibility Badges) -->
+        <!-- PUBLIC TRUST BAR (Average Star Rating + Credibility Badges) -->
         <div class="trust-box">
           <div class="trust-top">
-            <span class="trust-label">Tingkat Kepuasan Pengguna</span>
-            <span class="trust-pct" id="publicSatisfactionPct">100%</span>
+            <span class="trust-label">Rating Kepuasan Pengguna</span>
+            <span class="trust-pct" id="publicSatisfactionPct">4,8 / 5</span>
           </div>
           <div class="trust-bar-track">
-            <div class="trust-bar-fill" id="publicSatisfactionBar" style="width: 100%;"></div>
+            <div class="trust-bar-fill" id="publicSatisfactionBar" style="width: 96%;"></div>
           </div>
           <div class="trust-sub" id="publicSatisfactionNote">
-            Dinilai langsung oleh pengguna terverifikasi
+            ★★★★★ · Dinilai langsung oleh pengguna terverifikasi
           </div>
           <div class="cred-badges">
             <div class="cred-badge">🛡️ Acuan Data Spasial RDTR 1:5.000 DPPR Kota Balikpapan</div>
@@ -1290,25 +1358,32 @@
     </div>
   </div>
 
-  <!-- MODAL 5: POP-UP FEEDBACK (1 AKUN = 1 FEEDBACK) -->
+  <!-- MODAL 5: POP-UP FEEDBACK BINTANG 1-5 (1 AKUN = 1 FEEDBACK) -->
   <div class="modal-backdrop" id="feedbackModal">
     <div class="modal">
       <div class="modal-head">
-        <h3>Apakah kamu menyukai website TerraScope ini?</h3>
+        <h3>Beri Penilaian untuk Website TerraScope</h3>
         <button class="modal-close" onclick="closeModal('feedbackModal')">&times;</button>
       </div>
       <div class="modal-body">
         <p style="font-size:13.5px; color:var(--cocoa-mid); margin-bottom:10px;">
-          Masukanmu sangat berharga untuk pengembangan layanan uji tuntas lahan di Kota Balikpapan. Setiap akun cukup mengisi <strong>1 kali saja</strong>.
+          Seberapa puas kamu dengan layanan uji tuntas lahan TerraScope? Pilih <strong>bintang 1 sampai 5</strong> di bawah ini (1 akun = 1 kali penilaian).
         </p>
 
-        <div class="like-grid">
-          <button type="button" class="like-choice active-yes" id="btnLikeYes" onclick="setLikeChoice(true)">
-            👍 Ya, Suka
-          </button>
-          <button type="button" class="like-choice" id="btnLikeNo" onclick="setLikeChoice(false)">
-            👎 Belum / Perlu Perbaikan
-          </button>
+        <div class="star-rating-box">
+          <div class="star-picker" id="starPicker" onmouseleave="previewStarRating(0)" role="radiogroup" aria-label="Penilaian Bintang 1 sampai 5">
+            <button type="button" class="star-btn" data-star="1" onclick="setStarRating(1)" onmouseenter="previewStarRating(1)" aria-label="1 Bintang - Sangat Tidak Suka">★</button>
+            <button type="button" class="star-btn" data-star="2" onclick="setStarRating(2)" onmouseenter="previewStarRating(2)" aria-label="2 Bintang - Tidak Suka">★</button>
+            <button type="button" class="star-btn" data-star="3" onclick="setStarRating(3)" onmouseenter="previewStarRating(3)" aria-label="3 Bintang - Cukup / Netral">★</button>
+            <button type="button" class="star-btn" data-star="4" onclick="setStarRating(4)" onmouseenter="previewStarRating(4)" aria-label="4 Bintang - Suka">★</button>
+            <button type="button" class="star-btn" data-star="5" onclick="setStarRating(5)" onmouseenter="previewStarRating(5)" aria-label="5 Bintang - Sangat Suka Sekali">★</button>
+          </div>
+          <div id="starStatusPill" class="star-status-pill">Pilih bintang 1–5 untuk menilai</div>
+          <div class="star-scale-legend">
+            <span>1 ★ Sangat Tidak Suka</span>
+            <span>3 ★ Cukup</span>
+            <span>5 ★ Sangat Suka Sekali</span>
+          </div>
         </div>
 
         <form class="form-stack" onsubmit="submitFeedback(event)">
@@ -1320,7 +1395,7 @@
             <input type="checkbox" id="fbWilling" checked />
             <span id="fbWillingLabel">Saya bersedia menggunakan layanan berbayar TerraScope (Laporan RDTR Rp150.000 / Listing Premium Rp100.000/bln) saat resmi diluncurkan.</span>
           </label>
-          <button type="submit" class="btn btn-primary">Kirim Feedback</button>
+          <button type="submit" class="btn btn-primary">Kirim Penilaian</button>
         </form>
       </div>
     </div>
@@ -1346,6 +1421,13 @@
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTYaUrCOSf0kXF84V0F0HRwNw72VH5XMpSsCO7arKHE7NmoGhR_M4T3Qi0JiIa0UM9OA/exec";
     const STORAGE_KEY = "terrascope_mvp_v4_balikpapan";
     const INTERNAL_PIN = "2026";
+    const RATING_LABELS = {
+      1: "Sangat Tidak Suka",
+      2: "Tidak Suka",
+      3: "Cukup / Netral",
+      4: "Suka",
+      5: "Sangat Suka Sekali"
+    };
 
     // Data Awal Listing Komersial Balikpapan (Koordinat Riil)
     const DEFAULT_LISTINGS = [
@@ -1469,6 +1551,8 @@
       {
         name: "Raka A.",
         role: "Pelaku Usaha Kuliner",
+        rating: 5,
+        ratingLabel: "Sangat Suka Sekali",
         liked: true,
         comment: "Sangat membantu untuk menyaring lokasi ruko sebelum survei langsung. Informasi zonasi RDTR 1:5.000 dan estimasi KDB-nya jelas sekali.",
         willing: true,
@@ -1477,6 +1561,8 @@
       {
         name: "Hendra S.",
         role: "Pemilik Lahan / Agen Lokal",
+        rating: 5,
+        ratingLabel: "Sangat Suka Sekali",
         liked: true,
         comment: "Adanya lencana skor kelayakan bikin calon penyewa lebih cepat percaya. Paket Listing Premium Rp100 ribu/bulan masuk akal buat eksposur ruko.",
         willing: true,
@@ -1485,6 +1571,8 @@
       {
         name: "Dina P.",
         role: "Investor Properti Lokal",
+        rating: 4,
+        ratingLabel: "Suka",
         liked: true,
         comment: "Fitur bandingkan 2–3 lahan berdampingan menghemat banyak waktu, dan biaya laporan Rp150 ribu jauh lebih ringan daripada konsultan manual.",
         willing: true,
@@ -1493,6 +1581,8 @@
       {
         name: "Budi W.",
         role: "UMKM Bengkel & Ekspedisi",
+        rating: 5,
+        ratingLabel: "Sangat Suka Sekali",
         liked: true,
         comment: "Peta koridor Km. 15 dan catatan akses jalan/drainase dari tim Sipil sangat relevan untuk kebutuhan gudang kecil.",
         willing: true,
@@ -1507,7 +1597,7 @@
     let compareIds = [];
     let selectedPkg = "premium";
     let pendingAction = null;
-    let likeChoice = true;
+    let selectedRating = 0;
     let lastTriggerContext = "Layanan TerraScope";
 
     function loadState() {
@@ -1560,6 +1650,26 @@
       return parts[0] + " " + parts[parts.length - 1][0].toUpperCase() + ".";
     }
 
+    function getReviewRating(r) {
+      const n = Number(r && r.rating);
+      if (n >= 1 && n <= 5) return Math.round(n);
+      return r && r.liked === false ? 2 : 5;
+    }
+
+    function getRatingTone(rating) {
+      if (rating >= 4) return { bg: "var(--green-bg)", color: "var(--green-txt)", cls: "tone-high" };
+      if (rating === 3) return { bg: "var(--amber-bg)", color: "var(--amber-txt)", cls: "tone-mid" };
+      return { bg: "var(--red-bg)", color: "var(--red-txt)", cls: "tone-low" };
+    }
+
+    function renderStarIcons(rating) {
+      let out = "";
+      for (let i = 1; i <= 5; i++) {
+        out += i <= rating ? "★" : `<span class="star-off">★</span>`;
+      }
+      return out;
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -1592,14 +1702,19 @@
         const res = await fetch(APPS_SCRIPT_URL);
         const json = await res.json();
         if (json && Array.isArray(json.reviews) && json.reviews.length > 0) {
-          const remoteFormatted = json.reviews.map(r => ({
-            name: maskDisplayName(r.name || "Pengguna"),
-            role: r.role || "Pengguna TerraScope",
-            liked: !!r.liked,
-            comment: r.comment || "Pengguna menyukai prototipe TerraScope.",
-            willing: !!r.willing,
-            date: r.timestamp ? new Date(r.timestamp).toLocaleDateString("id-ID") : "Baru saja"
-          })).reverse();
+          const remoteFormatted = json.reviews.map(r => {
+            const ratingNum = getReviewRating(r);
+            return {
+              name: maskDisplayName(r.name || "Pengguna"),
+              role: r.role || "Pengguna TerraScope",
+              rating: ratingNum,
+              ratingLabel: r.ratingLabel || RATING_LABELS[ratingNum],
+              liked: ratingNum >= 4,
+              comment: r.comment || `Memberikan penilaian ${ratingNum}/5 (${RATING_LABELS[ratingNum]}).`,
+              willing: !!r.willing,
+              date: r.timestamp ? new Date(r.timestamp).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "Baru saja"
+            };
+          }).reverse();
           state.reviews = [...remoteFormatted, ...DEFAULT_REVIEWS];
           renderPublicTrust();
           renderReviews();
@@ -2073,45 +2188,82 @@
       }
     }
 
-    // 1 Account = 1 Feedback Rule
+    // 1 Account = 1 Feedback Rule (Skala Bintang 1-5)
     function maybePromptFeedback() {
       if (!state.currentUser) return;
       const userObj = state.users.find(u => u.contact === state.currentUser.contact);
       if ((userObj && userObj.hasFeedback) || state.currentUser.hasFeedback) {
-        showToast("Terima kasih! Feedback akun Anda sudah tercatat sebelumnya.");
+        showToast("Terima kasih! Penilaian akun Anda sudah tercatat sebelumnya.");
         return;
       }
-      setLikeChoice(true);
+      setStarRating(0);
       document.getElementById("fbWillingLabel").textContent =
         `Saya bersedia membeli/berlangganan ${lastTriggerContext} saat TerraScope resmi diluncurkan.`;
       openModal("feedbackModal");
     }
 
-    function setLikeChoice(val) {
-      likeChoice = val;
-      document.getElementById("btnLikeYes").className = "like-choice" + (val ? " active-yes" : "");
-      document.getElementById("btnLikeNo").className = "like-choice" + (!val ? " active-no" : "");
+    function updateStarPickerUI(activeVal) {
+      const buttons = document.querySelectorAll("#starPicker .star-btn");
+      buttons.forEach(btn => {
+        const starVal = Number(btn.getAttribute("data-star"));
+        btn.classList.toggle("lit", starVal <= activeVal);
+      });
+      const pill = document.getElementById("starStatusPill");
+      if (!pill) return;
+      if (activeVal >= 1 && activeVal <= 5) {
+        const tone = getRatingTone(activeVal);
+        pill.className = `star-status-pill ${tone.cls}`;
+        pill.textContent = `${"★".repeat(activeVal)}${"☆".repeat(5 - activeVal)}  ${activeVal}/5 — ${RATING_LABELS[activeVal]}`;
+      } else {
+        pill.className = "star-status-pill";
+        pill.textContent = "Pilih bintang 1–5 untuk menilai";
+      }
+    }
+
+    function previewStarRating(val) {
+      updateStarPickerUI(val > 0 ? val : selectedRating);
+    }
+
+    function setStarRating(val) {
+      selectedRating = val;
+      updateStarPickerUI(selectedRating);
     }
 
     function submitFeedback(e) {
       e.preventDefault();
       if (!state.currentUser) return;
 
-      const userObj = state.users.find(u => u.contact === state.currentUser.contact);
-      if (userObj && userObj.hasFeedback) {
-        closeModal("feedbackModal");
-        showToast("Setiap akun hanya dapat memberikan 1 kali feedback.");
+      if (selectedRating < 1 || selectedRating > 5) {
+        showToast("Silakan pilih bintang 1 sampai 5 terlebih dahulu.");
         return;
       }
 
-      const comment = document.getElementById("fbComment").value.trim() ||
-        (likeChoice ? "Website informatif dan fitur cek kelayakan RDTR sangat membantu." : "Perlu penyempurnaan lebih lanjut pada tampilan peta.");
+      const userObj = state.users.find(u => u.contact === state.currentUser.contact);
+      if (userObj && userObj.hasFeedback) {
+        closeModal("feedbackModal");
+        showToast("Setiap akun hanya dapat memberikan 1 kali penilaian.");
+        return;
+      }
+
+      const ratingLabel = RATING_LABELS[selectedRating];
+      const defaultComments = {
+        1: "Masih banyak fitur dan tampilan yang perlu diperbaiki secara menyeluruh.",
+        2: "Fitur cukup menarik, tetapi alur penggunaannya masih perlu disederhanakan.",
+        3: "Cukup informatif sebagai gambaran awal, masih ada ruang untuk ditingkatkan.",
+        4: "Website informatif dan fitur cek kelayakan RDTR membantu penyaringan lahan.",
+        5: "Sangat membantu! Fitur cek RDTR 1:5.000 dan skor kelayakannya jelas serta praktis."
+      };
+      const comment = document.getElementById("fbComment").value.trim() || defaultComments[selectedRating];
       const willing = document.getElementById("fbWilling").checked;
+      const isLiked = selectedRating >= 4;
+      const nowIso = new Date().toISOString();
 
       const newReview = {
         name: maskDisplayName(state.currentUser.name),
         role: state.currentUser.role,
-        liked: likeChoice,
+        rating: selectedRating,
+        ratingLabel,
+        liked: isLiked,
         comment,
         willing,
         date: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
@@ -2124,51 +2276,68 @@
 
       syncToSheet({
         type: "feedback",
+        timestamp: nowIso,
         name: state.currentUser.name,
         role: state.currentUser.role,
-        liked: likeChoice,
+        rating: selectedRating,
+        ratingLabel,
+        liked: isLiked,
         comment,
         willing
       });
 
       closeModal("feedbackModal");
       document.getElementById("fbComment").value = "";
+      setStarRating(0);
       renderAuthBar();
       renderPublicTrust();
       renderReviews();
-      showToast("Terima kasih! Ulasan Anda sudah tersimpan (1 akun = 1 feedback).");
+      showToast(`Terima kasih! Penilaian ${selectedRating}/5 (${ratingLabel}) sudah tersimpan.`);
     }
 
     // Public Trust Bar & Reviews Render
     function renderPublicTrust() {
       const total = state.reviews.length;
-      const likes = state.reviews.filter(r => r.liked).length;
-      const pct = total > 0 ? Math.round((likes / total) * 100) : 100;
-      document.getElementById("publicSatisfactionPct").textContent = pct + "%";
-      document.getElementById("publicSatisfactionBar").style.width = pct + "%";
+      const ratings = state.reviews.map(getReviewRating);
+      const avg = total > 0 ? ratings.reduce((acc, v) => acc + v, 0) / total : 5;
+      const pctBar = Math.round((avg / 5) * 100);
+      const satisfiedCount = ratings.filter(v => v >= 4).length;
+      const satPct = total > 0 ? Math.round((satisfiedCount / total) * 100) : 100;
+      const roundedStars = Math.round(avg);
+
+      document.getElementById("publicSatisfactionPct").textContent = `${avg.toFixed(1).replace(".", ",")} / 5`;
+      document.getElementById("publicSatisfactionBar").style.width = pctBar + "%";
       document.getElementById("publicSatisfactionNote").textContent =
-        `${pct}% pengguna menyatakan menyukai TerraScope · Verifikasi 1 akun = 1 ulasan`;
+        `${"★".repeat(roundedStars)}${"☆".repeat(5 - roundedStars)} · ${satPct}% puas (bintang 4–5) dari ${total} ulasan terverifikasi`;
     }
 
     function renderReviews() {
       const grid = document.getElementById("reviewsGrid");
-      grid.innerHTML = state.reviews.slice(0, 6).map(r => `
-        <div class="review-card">
-          <div class="review-head">
-            <div class="review-user">
-              <div class="review-avatar">${getInitials(r.name)}</div>
-              <div>
-                <div class="review-name">${r.name}</div>
-                <div class="review-role">${r.role} · ${r.date}</div>
+      grid.innerHTML = state.reviews.slice(0, 6).map(r => {
+        const ratingNum = getReviewRating(r);
+        const label = r.ratingLabel || RATING_LABELS[ratingNum];
+        const tone = getRatingTone(ratingNum);
+        return `
+          <div class="review-card">
+            <div class="review-head">
+              <div class="review-user">
+                <div class="review-avatar">${getInitials(r.name)}</div>
+                <div>
+                  <div class="review-name">${r.name}</div>
+                  <div class="review-role">${r.role} · ${r.date}</div>
+                </div>
+              </div>
+              <div class="review-rating-wrap">
+                <div class="review-stars" aria-label="Rating ${ratingNum} dari 5">${renderStarIcons(ratingNum)}</div>
+                <span class="pill" style="background:${tone.bg}; color:${tone.color};">
+                  ${ratingNum}/5 · ${label}
+                </span>
               </div>
             </div>
-            <span class="pill" style="background:${r.liked ? "var(--green-bg)" : "var(--red-bg)"}; color:${r.liked ? "var(--green-txt)" : "var(--red-txt)"};">
-              ${r.liked ? "👍 Menyukai" : "👎 Masukan"}
-            </span>
+            <p class="review-text">"${r.comment}"</p>
           </div>
-          <p class="review-text">"${r.comment}"</p>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     // Internal Team Validation Panel (Protected by PIN: 2026)
@@ -2203,8 +2372,14 @@
       const premCount = state.interests.filter(i => i.package.includes("Premium")).length;
       const uniqueBuyers = new Set(state.interests.map(i => i.contact)).size;
       const convRate = totalUsers > 0 ? ((uniqueBuyers / totalUsers) * 100).toFixed(1) : "0.0";
-      const likes = state.reviews.filter(r => r.liked).length;
-      const satRate = state.reviews.length > 0 ? Math.round((likes / state.reviews.length) * 100) : 100;
+      const ratings = state.reviews.map(getReviewRating);
+      const avgRating = ratings.length > 0
+        ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(2).replace(".", ",")
+        : "0,00";
+      const dist = [5, 4, 3, 2, 1].map(star => ({
+        star,
+        count: ratings.filter(v => v === star).length
+      }));
 
       document.getElementById("internalModalBody").innerHTML = `
         <div class="kpi-grid">
@@ -2213,7 +2388,10 @@
           <div class="kpi-card"><span>Peminat Laporan Rp150 rb</span><strong>${reportCount}</strong></div>
           <div class="kpi-card"><span>Peminat Premium Rp100 rb</span><strong>${premCount}</strong></div>
           <div class="kpi-card"><span>Konversi Akun → Minat</span><strong>${convRate}%</strong></div>
-          <div class="kpi-card"><span>Tingkat Kepuasan</span><strong>${satRate}%</strong></div>
+          <div class="kpi-card"><span>Rata-rata Rating (1–5)</span><strong>${avgRating} ★</strong></div>
+        </div>
+        <div class="dist-bar-wrap">
+          ${dist.map(d => `<div class="dist-chip"><span>${d.star} ★</span><strong>${d.count}</strong></div>`).join("")}
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
           <strong style="font-size:13.5px; color:var(--cocoa);">Log Minat Transaksi (Perangkat Ini)</strong>
@@ -2251,7 +2429,11 @@
       ];
       state.users.forEach(u => rows.push(["USER_TERDAFTAR", u.createdAt, u.name, u.contact, u.role, u.hasFeedback ? "Sudah Feedback" : "Belum Feedback", ""]));
       state.interests.forEach(i => rows.push(["MINAT_TRANSAKSI", i.timestamp, i.name, i.contact, i.role, i.package, i.detail]));
-      state.reviews.forEach(r => rows.push(["ULASAN_FEEDBACK", r.date, r.name, "-", r.role, r.liked ? "Suka" : "Tidak Suka", r.comment]));
+      state.reviews.forEach(r => {
+        const ratingNum = getReviewRating(r);
+        const label = r.ratingLabel || RATING_LABELS[ratingNum];
+        rows.push(["ULASAN_FEEDBACK", r.date, r.name, "-", r.role, `${ratingNum}/5 (${label}) | WTP: ${r.willing ? "Ya" : "Tidak"}`, r.comment]);
+      });
 
       const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
