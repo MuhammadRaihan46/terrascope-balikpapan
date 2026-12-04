@@ -1572,7 +1572,7 @@
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     // Google Sheets Sync (Non-blocking)
-    async function syncToSheet(payload) {
+   async function syncToSheet(payload) {
   if (!APPS_SCRIPT_URL) return;
   try {
     await fetch(APPS_SCRIPT_URL, {
