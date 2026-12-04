@@ -1573,18 +1573,18 @@
 
     // Google Sheets Sync (Non-blocking)
     async function syncToSheet(payload) {
-      if (!APPS_SCRIPT_URL) return;
-      try {
-        await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      } catch (err) {
-        console.warn("Sync skipped (offline/CORS):", err);
-      }
-    }
+  if (!APPS_SCRIPT_URL) return;
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {
+    console.warn("Gagal sinkron ke Google Sheets:", err);
+  }
+}
 
     async function loadRemoteReviews() {
       if (!APPS_SCRIPT_URL) return;
